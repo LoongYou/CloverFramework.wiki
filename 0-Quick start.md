@@ -1,6 +1,4 @@
-Quick begin
---
-如果你已经了解CloverFramerwork的大致用途，那么现在可以搞点事情，先尝试使用CloverFramerwork的DSL构建statement如何？方法很简单，按照如下几步实现即可：
+如果你已经有了大致的了解，那么现在可以搞点事情，先尝试使用CloverFramerwork的DSL构建statement如何？方法很简单，按照如下几步实现即可：
 
 实体类，我们最好称之为领域实体：
 ```java
@@ -28,14 +26,12 @@ public class Demo {
 对应于实体的字典：
 ```java
 public enum DEMO{
-	Demo,
-    f1,f2,f3,f4,f5,f6,f7,f8,f9,f10
+	Demo,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10
 }
 ```
 
 对应于实体的领域服务：
 ```java
-@Domain("Demo")
 public class ActionTest extends DomainAction<Demo>
 ```
 
