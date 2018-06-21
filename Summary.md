@@ -104,45 +104,15 @@ queryDSL，前者跟JPA紧密结合，属于DAO层，后者（CloverFramework）
 VO parameter and VO result
 --------------------------
 
-以往我们的领域聚合以及传递业务的参数，通常会用到值对象VO，VO的划分往往饱受争议，如果业务多变，VO会有很多，实现的粒度不易于控制，其拷贝和表达会造成不必要的浪费和开销。而使用course的值类型参数和值类型结果就不存在这个问题，因为这些对象所谓的划分通过DSL来描述可以有无限中可能，并且可以动态的改变，这种原始的优势在经典三层或四层架构模式中被舍弃。
+以往我们的领域聚合以及传递业务的参数，通常会用到值对象VO，VO的划分往往饱受争议，如果业务多变，VO会有很多，实现的粒度不易于控制，其拷贝和表达会造成不必要的浪费和开销。而使用course的值类型参数和值类型结果就不存在这个问题，因为这些对象所谓的划分通过DSL来描述可以有无限中可能，并且可以动态的改变，这种原始的优势在经典三层或四层架构ORM模式中被舍弃。
 
-参数和结果以构造对象的方式创建，即是对传入的值的拷贝，具有基本的不变性。
-
-### set parameter
-
-
-Do more
-=======
-
-快速了解了之前的介绍后，我们知道course是一个工作在service中的DSL核心，现在可以对其进一步的发掘，做更多的事情了。
-
-Course Cache
-------------
-
-例如创建多条DSL组建业务过程，这里有一个用户注册的简单用例，先检查用户名，然后注册用户，最后再次检查用户名：
-
-
-使用CourseProxy的START(“id”)不仅可以创建一个course，该course会被缓存，再次使用START(“id”)可以调出缓存的course，并且再次对该course所做的节点修改都是无效的。START(“arg”)如果匹配不到course，则会创建新的course。每次使用START(“id”)，都会将当前Course引用指向最后调取的course。上面的执行结果如下：
-
-
-
-共享区是用于存放START(“id”)产生的course的区域，共享区对于一个所属的泛型CourseProxy实例都是可见的，你可以将常用的course贮存以复用它们。若希望一个course被放入共享区，这个course必需执行END()或者execute()：
-
-如这些周期性的统计操作，我们可以随时从共享区中调取并执行。
-
-
-如上面的实例，使用匿名类可以更加方便DSL的构造，看上去也更加简洁。这些领域内通用的DSL，将它们放在一起方便复用，例如作为接口常量，或者静态类常量，前提是你必须确定这些courose是普适的而非特例，通常如业务所需的基数、轮询、全集等，而非获取某个用户的信息。
-
-使用sharespace的course是线程不同步的，通常情况下你应当使用常量或基本类型参数来构造存入其中的course和其中的value，而不是引用类型或有状态的值。
 
 ActionDomain
 ------------
 
 ActionDomain是真正能够提供领域级别的DSL的service。前面所使用的CourseProxy提供了面向用户的course操作和管理方法，该类只适合创建普适的course，因为是线程不安全的。
 
-Action是线程安全的，它是CourseProxy的一个子类，为了最大程度的利用DSL构造需求，ActionDomain是一个实现了DomainService接口的Action，你的service只需要继承ActionDomain就可以当做一个Action来直接操作DSL。例如上面的注册DSL可以这样：
+Action是线程安全的，它是CourseProxy的一个子类，为了最大程度的利用DSL构造需求，ActionDomain是一个实现了DomainService接口的Action，你的service只需要继承ActionDomain就可以当做一个Action来直接操作DSL。
 
 
-
-Action的sharespace跟CourseProxy的sharespace相同，都是共享使用的，不同的是Action具有一个线程独立的workspace。建议在服务程序中泛化Action或ActionDomain来创建业务过程而非使用CourseProxy，Action还提供了批量提交并执行业务过程的特性。原则上不建议方法中创建action对象，因为那样会消耗大量内存，而是让业务组件继承action并使用单例。例如：UserService
-extends Action。
+Action的sharespace跟CourseProxy的sharespace相同，都是共享使用的，不同的是Action具有一个线程独立的workspace。建议在服务程序中泛化Action或ActionDomain来创建业务过程而非使用CourseProxy，Action还提供了批量提交并执行业务过程的特性。原则上不建议方法中创建action对象，因为那样会消耗大量内存，而是让业务组件继承action并使用单例。例如：UserService extends Action。
