@@ -10,7 +10,7 @@ Change
 
 在经典三层四层框架项目中，在service中使用冗长的dao接口，有着大量重复和冗余：
 
-![](media/a20dc370274baa12a5e740ed9b52644b.png)![](https://github.com/LoongYou/CloverFramework/media/a20dc370274baa12a5e740ed9b52644b.png)
+![](media/a20dc370274baa12a5e740ed9b52644b.png)![](https://github.com/LoongYou/CloverFramework/tree/master/media/a20dc370274baa12a5e740ed9b52644b.png)
 
 FinadByNameAndStatusCard
 
